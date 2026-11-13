@@ -93,7 +93,7 @@ done
 
 # Parse command-line options
 if [ "@VENDOR@" = "nvidia" ]; then
-  options=$(getopt -o hvt:e:c:a:jp -l help,dry_run,verbose,type:,executable:,cubin:,args:,sm_count:,json,performance,kernels:,analysis: -- "${normalized_args[@]}")
+  options=$(getopt -o hvt:e:c:a:jp -l help,dry_run,verbose,type:,executable:,cubin:,args:,sm_count:,no-json,no-data-flow-graph,performance,kernels:,analysis: -- "${normalized_args[@]}")
 elif [ "@VENDOR@" = "amd" ]; then
   options=$(getopt -o hvt:e:r:a:jp -l help,dry_run,verbose,type:,executable:,rga:,args:,sm_count:,no-json,no-data-flow-graph,performance,analysis: -- "${normalized_args[@]}")
 else

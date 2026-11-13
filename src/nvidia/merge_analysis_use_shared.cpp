@@ -137,8 +137,8 @@ json merge_analysis_use_shared(const json& static_result, std::unordered_map<std
                 shared_data_memory_flow(metric_map[k_metric]); // show the memory flow (to check shared memory flow)
 
                 // copied use_shared_memory_analysis from stalls_static_analysis_relation() method
-                std::cout << "If using shared memory, check Long Scoreboard: " << v_metric.metrics_list.smsp__warp_issue_stalled_long_scoreboard_per_warp_active << " %" << std::endl;
-                std::cout << "If using shared memory, check MIO throttle: " << v_metric.metrics_list.smsp__warp_issue_stalled_mio_throttle_per_warp_active << " %" << std::endl;
+                print_quantity("If using shared memory, check Long Scoreboard: ", v_metric.metrics_list.smsp__warp_issue_stalled_long_scoreboard_per_warp_active, " %");
+                print_quantity("If using shared memory, check MIO throttle: ", v_metric.metrics_list.smsp__warp_issue_stalled_mio_throttle_per_warp_active, " %");
 
                 //  If multiple threads in the same warp request access to the same memory bank, the accesses are serialized
                 std::cout << "INFO  ::  Check bank conflict in shared memory, if you modify your code to use shared memory." << std::endl;

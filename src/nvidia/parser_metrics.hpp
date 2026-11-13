@@ -22,98 +22,109 @@
 #include <memory>
 #include <cmath>
 #include <locale>
+#include "../utilities/metric_helpers.hpp"
 #include "../utilities/json.hpp"
 
 using json = nlohmann::json;
+using metric_helpers::Metric;
+using metric_helpers::scale;
+using metric_helpers::sum;
+using metric_helpers::missed;
+using metric_helpers::ratio;
+using metric_helpers::print_quantity;
+using metric_helpers::difference;
+using metric_helpers::metric_to_json;
 
 /// @brief Metric data to collect from Nsight Compute CLI
+
+// A field's presence does not indicate that the metric was collected.
 struct cuda_metrics
 {
-    double sm__warps_active;
-    double smsp__warps_active;
-    double smsp__warp_issue_stalled_barrier_per_warp_active;
-    double smsp__warp_issue_stalled_membar_per_warp_active;
-    double smsp__warp_issue_stalled_short_scoreboard_per_warp_active;
-    double smsp__warp_issue_stalled_wait_per_warp_active;
-    double smsp__warp_issue_stalled_imc_miss_per_warp_active;
-    double smsp__warp_issue_stalled_long_scoreboard_per_warp_active;
-    double smsp__warp_issue_stalled_lg_throttle_per_warp_active;
-    double smsp__warp_issue_stalled_mio_throttle_per_warp_active;
-    double smsp__warp_issue_stalled_tex_throttle_per_warp_active;
-    double smsp__sass_average_data_bytes_per_wavefront_mem_shared;
-    double smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld;
-    double smsp__inst_executed_op_global_ld;
-    double smsp__sass_inst_executed_op_global;
-    double smsp__inst_executed_op_local_ld;
-    double smsp__inst_executed_op_local_st;
-    double smsp__inst_executed_op_ldgsts;
-    double smsp__sass_inst_executed;
-    double sm__sass_inst_executed_op_global_red;
-    double sm__sass_inst_executed_op_global_ld;
-    double sm__sass_inst_executed_op_global_st;
-    double sm__sass_inst_executed_op_local_ld;
-    double sm__sass_inst_executed_op_local_st;
-    double sm__sass_inst_executed_op_shared_atom;
-    double sm__sass_inst_executed_op_shared_ld;
-    double sm__sass_inst_executed_op_shared_st;
-    double sm__sass_inst_executed_op_texture;
-    double sm__sass_branch_targets;
-    double sm__sass_branch_targets_threads_divergent;
-    double sm__sass_data_bytes_mem_shared_op_atom;
-    double smsp__thread_inst_executed_per_inst_executed;
-    double lts__t_sectors_op_atom;
-    double lts__t_sectors_op_read;
-    double lts__t_sectors_op_red;
-    double lts__t_sectors_op_write;
-    double lts__t_sector_op_read_hit_rate;
-    double lts__t_sector_op_red_hit_rate;
-    double lts__t_sector_op_atom_hit_rate;
-    double lts__t_sector_op_write_hit_rate;
-    double lts__t_sector_hit_rate;
-    double l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld;
-    double l1tex__data_pipe_lsu_wavefronts_mem_shared_op_st;
-    double l1tex__t_sector_hit_rate;
-    double l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate;
-    double l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate;
-    double l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate;
-    double l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate;
-    double l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate;
-    double l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate;
-    double l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate;
-    double l1tex__t_sectors_pipe_lsu_mem_global_op_red;
-    double l1tex__t_sectors_pipe_lsu_mem_global_op_atom;
-    double l1tex__t_sectors_pipe_lsu_mem_global_op_ld;
-    double l1tex__t_sectors_pipe_lsu_mem_global_op_st;
-    double l1tex__t_sectors_pipe_lsu_mem_local_op_ld;
-    double l1tex__t_sectors_pipe_lsu_mem_local_op_st;
-    double l1tex__t_sectors_pipe_tex_mem_texture;
-    double l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth;
-    double l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld;
-    double memory_l2_theoretical_sectors_global;
-    double memory_l2_theoretical_sectors_global_ideal;
-    double memory_l1_wavefronts_shared;
-    double memory_l1_wavefronts_shared_ideal;
+    Metric sm__warps_active;
+    Metric smsp__warps_active;
+    Metric smsp__warp_issue_stalled_barrier_per_warp_active;
+    Metric smsp__warp_issue_stalled_membar_per_warp_active;
+    Metric smsp__warp_issue_stalled_short_scoreboard_per_warp_active;
+    Metric smsp__warp_issue_stalled_wait_per_warp_active;
+    Metric smsp__warp_issue_stalled_imc_miss_per_warp_active;
+    Metric smsp__warp_issue_stalled_long_scoreboard_per_warp_active;
+    Metric smsp__warp_issue_stalled_lg_throttle_per_warp_active;
+    Metric smsp__warp_issue_stalled_mio_throttle_per_warp_active;
+    Metric smsp__warp_issue_stalled_tex_throttle_per_warp_active;
+    Metric smsp__sass_average_data_bytes_per_wavefront_mem_shared;
+    Metric smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld;
+    Metric smsp__inst_executed_op_global_ld;
+    Metric smsp__sass_inst_executed_op_global;
+    Metric smsp__inst_executed_op_local_ld;
+    Metric smsp__inst_executed_op_local_st;
+    Metric smsp__inst_executed_op_ldgsts;
+    Metric smsp__sass_inst_executed;
+    Metric sm__sass_inst_executed_op_global_red;
+    Metric sm__sass_inst_executed_op_global_ld;
+    Metric sm__sass_inst_executed_op_global_st;
+    Metric sm__sass_inst_executed_op_local_ld;
+    Metric sm__sass_inst_executed_op_local_st;
+    Metric sm__sass_inst_executed_op_shared_atom;
+    Metric sm__sass_inst_executed_op_shared_ld;
+    Metric sm__sass_inst_executed_op_shared_st;
+    Metric sm__sass_inst_executed_op_texture;
+    Metric sm__sass_branch_targets;
+    Metric sm__sass_branch_targets_threads_divergent;
+    Metric sm__sass_data_bytes_mem_shared_op_atom;
+    Metric smsp__thread_inst_executed_per_inst_executed;
+    Metric lts__t_sectors_op_atom;
+    Metric lts__t_sectors_op_read;
+    Metric lts__t_sectors_op_red;
+    Metric lts__t_sectors_op_write;
+    Metric lts__t_sector_op_read_hit_rate;
+    Metric lts__t_sector_op_red_hit_rate;
+    Metric lts__t_sector_op_atom_hit_rate;
+    Metric lts__t_sector_op_write_hit_rate;
+    Metric lts__t_sector_hit_rate;
+    Metric l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld;
+    Metric l1tex__data_pipe_lsu_wavefronts_mem_shared_op_st;
+    Metric l1tex__t_sector_hit_rate;
+    Metric l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate;
+    Metric l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate;
+    Metric l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate;
+    Metric l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate;
+    Metric l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate;
+    Metric l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate;
+    Metric l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate;
+    Metric l1tex__t_sectors_pipe_lsu_mem_global_op_red;
+    Metric l1tex__t_sectors_pipe_lsu_mem_global_op_atom;
+    Metric l1tex__t_sectors_pipe_lsu_mem_global_op_ld;
+    Metric l1tex__t_sectors_pipe_lsu_mem_global_op_st;
+    Metric l1tex__t_sectors_pipe_lsu_mem_local_op_ld;
+    Metric l1tex__t_sectors_pipe_lsu_mem_local_op_st;
+    Metric l1tex__t_sectors_pipe_tex_mem_texture;
+    Metric l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth;
+    Metric l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld;
+    Metric memory_l2_theoretical_sectors_global;
+    Metric memory_l2_theoretical_sectors_global_ideal;
+    Metric memory_l1_wavefronts_shared;
+    Metric memory_l1_wavefronts_shared_ideal;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(cuda_metrics, 
-    sm__warps_active,
-    smsp__warps_active,
-    smsp__warp_issue_stalled_barrier_per_warp_active,
-    smsp__warp_issue_stalled_membar_per_warp_active,
-    smsp__warp_issue_stalled_short_scoreboard_per_warp_active,
-    smsp__warp_issue_stalled_wait_per_warp_active,
-    smsp__warp_issue_stalled_imc_miss_per_warp_active,
-    smsp__warp_issue_stalled_long_scoreboard_per_warp_active,
-    smsp__warp_issue_stalled_lg_throttle_per_warp_active,
-    smsp__warp_issue_stalled_mio_throttle_per_warp_active,
-    smsp__warp_issue_stalled_tex_throttle_per_warp_active
-)
+// NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(cuda_metrics, 
+//     sm__warps_active,
+//     smsp__warps_active,
+//     smsp__warp_issue_stalled_barrier_per_warp_active,
+//     smsp__warp_issue_stalled_membar_per_warp_active,
+//     smsp__warp_issue_stalled_short_scoreboard_per_warp_active,
+//     smsp__warp_issue_stalled_wait_per_warp_active,
+//     smsp__warp_issue_stalled_imc_miss_per_warp_active,
+//     smsp__warp_issue_stalled_long_scoreboard_per_warp_active,
+//     smsp__warp_issue_stalled_lg_throttle_per_warp_active,
+//     smsp__warp_issue_stalled_mio_throttle_per_warp_active,
+//     smsp__warp_issue_stalled_tex_throttle_per_warp_active
+// )
 
 struct kernel_metrics
 {
-    int id;
+    int id = 0;
     std::string kernel_name;
-    cuda_metrics metrics_list;
+    cuda_metrics metrics_list{};
 };
 
 void load_data_memory_flow(const kernel_metrics &);
@@ -169,29 +180,51 @@ static inline std::vector<std::string> parse_csv_line(const std::string &line)
     return fields;
 }
 
-static inline double parse_metric_value(const std::string &value_str)
+/// @brief Parse a finite metric value using '.' as the decimal separator.
+/// @param value_str Numeric text, optionally containing comma thousands separators or scientific notation.
+/// @param value Receives the parsed value on success; unchanged on failure.
+/// @return true if parsing succeeds and the entire input is consumed.
+static inline bool parse_metric_value(const std::string &value_str, double &value)
 {
+    const std::string trimmed = trim_copy(value_str);
+    if (trimmed.empty()) return false;
+
     std::string cleaned;
-    cleaned.reserve(value_str.size());
-    for (char c : value_str)
+    cleaned.reserve(trimmed.size());
+    for (char c : trimmed)
     {
         // Keep digits, sign, decimal point and exponent markers; drop thousands separators
         if (std::isdigit(static_cast<unsigned char>(c)) || c == '.' || c == '-' || c == '+' || c == 'e' || c == 'E')
         {
             cleaned.push_back(c);
         }
+        else if (c!= ',') // Drop commas (thousands separators)
+        {
+            // Invalid character for a number
+            return false;
+        }
     }
-    if (cleaned.empty()) return 0.0;
-    // Use classic C locale to ensure '.' decimal handling
-    std::locale::global(std::locale::classic());
-    try
-    {
-        return std::stod(cleaned);
-    }
-    catch (...)
-    {
-        return 0.0;
-    }
+
+    // Parse using '.' as the decimal separator, independent of system locale.
+    std::istringstream stream(cleaned);
+    stream.imbue(std::locale::classic());
+
+    double parsed_value = 0.0;
+    if (!(stream >> parsed_value))
+        return false;
+
+    // Allow trailing whitespace, but reject any remaining characters.
+    stream >> std::ws;
+    if (!stream.eof())
+        return false;
+
+    // Reject non-finite values before they enter metric calculations.
+    if (!std::isfinite(parsed_value))
+        return false;
+
+    // Update the output only after all validation checks have passed.
+    value = parsed_value;
+    return true;
 }
 
 /// @brief Parse the cuda metrics file to store the values in variables
@@ -293,7 +326,11 @@ std::unordered_map<std::string, kernel_metrics> create_metrics(const std::string
         }
 
         const std::string &metric_name = row[idx_metric_name];
-        const double value = parse_metric_value(row[idx_metric_value]);
+        if (metric_name.empty()) continue;
+
+        double value = 0.0;
+        if (!parse_metric_value(row[idx_metric_value], value))
+            continue;
 
         if (metric_name == "smsp__sass_inst_executed.sum")
         {
@@ -559,131 +596,184 @@ std::unordered_map<std::string, kernel_metrics> create_metrics(const std::string
     return metric_map;
 }
 
-json total_memory_flow(const kernel_metrics &all_metrics, int total_SM) 
+// Maual export of miscellaneous metrics to JSON instead of using NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE macro, which does not support converting to null when the value is not available or non-finite.
+inline json export_misc_metrics(const cuda_metrics &m)
 {
-    auto global_loads_l1_to_l2_bytes = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate / 100));
-    auto global_stores_l1_to_l2_bytes = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_st) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate / 100));
+    return {
+        {"sm__warps_active", metric_to_json(m.sm__warps_active)},
+        {"smsp__warps_active", metric_to_json(m.smsp__warps_active)},
+        {"smsp__warp_issue_stalled_barrier_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_barrier_per_warp_active)},
+        {"smsp__warp_issue_stalled_membar_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_membar_per_warp_active)},
+        {"smsp__warp_issue_stalled_short_scoreboard_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_short_scoreboard_per_warp_active)},
+        {"smsp__warp_issue_stalled_wait_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_wait_per_warp_active)},
+        {"smsp__warp_issue_stalled_imc_miss_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_imc_miss_per_warp_active)},
+        {"smsp__warp_issue_stalled_long_scoreboard_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_long_scoreboard_per_warp_active)},
+        {"smsp__warp_issue_stalled_lg_throttle_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_lg_throttle_per_warp_active)},
+        {"smsp__warp_issue_stalled_mio_throttle_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_mio_throttle_per_warp_active)},
+        {"smsp__warp_issue_stalled_tex_throttle_per_warp_active", metric_to_json(m.smsp__warp_issue_stalled_tex_throttle_per_warp_active)},
+    };
+}
 
-    auto local_loads_l1_to_l2_bytes = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_ld) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate / 100));
-    auto local_stores_l1_to_l2_bytes = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_st) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate / 100));
+// Build memory-flow quantities from the metrics available.
+// Missing inputs propagate to unavailable results, serialized as JSON null.
+json total_memory_flow(const kernel_metrics &all_metrics, int total_SM)
+{
+    const auto &m = all_metrics.metrics_list;
 
-    auto texture_loads_l1_to_l2_bytes = all_metrics.metrics_list.l1tex__t_sectors_pipe_tex_mem_texture * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate / 100));
-    auto texture_loads_l2_to_dram_bytes = texture_loads_l1_to_l2_bytes * (1 - (all_metrics.metrics_list.lts__t_sector_op_read_hit_rate / 100));
+    // ----------------  Global Memory traffic ---------------- 
+    const auto global_instructions = sum({m.sm__sass_inst_executed_op_global_ld, m.sm__sass_inst_executed_op_global_st});
+    const auto global_loads_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_lsu_mem_global_op_ld, 32.0);
+    const auto global_stores_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_lsu_mem_global_op_st, 32.0);
+    const auto global_loads_l1_to_l2_bytes = missed(global_loads_to_l1_bytes, m.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate);
+    const auto global_stores_l1_to_l2_bytes = missed(global_stores_to_l1_bytes, m.l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate);
+    // TODO: ### Preserve the existing normalization by total executed SASS instructions.
+    const auto global_data_per_instr_bytes = ratio(sum({global_loads_to_l1_bytes, global_stores_to_l1_bytes}), m.smsp__sass_inst_executed);
 
-    auto loads_l2_to_dram_bytes = (global_loads_l1_to_l2_bytes + local_loads_l1_to_l2_bytes) * (1 - (all_metrics.metrics_list.lts__t_sector_op_read_hit_rate / 100));
-    auto stores_l2_to_dram_bytes = (global_stores_l1_to_l2_bytes + local_stores_l1_to_l2_bytes) * (1 - (all_metrics.metrics_list.lts__t_sector_op_write_hit_rate / 100));
-
-    auto global_atomics_to_l1_bytes =32 * (all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_red + all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_atom);
-    auto global_atomics_l1_cache_hit_perc = all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate + all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate;
-    auto global_atomics_l1_to_l2_bytes = global_atomics_to_l1_bytes * (1 - (global_atomics_l1_cache_hit_perc / 100));
-    auto global_atomics_l2_cache_hit_perc = all_metrics.metrics_list.lts__t_sector_op_red_hit_rate + all_metrics.metrics_list.lts__t_sector_op_atom_hit_rate;
-    auto global_atomics_l2_to_dram_bytes = global_atomics_l1_to_l2_bytes * (1 - (global_atomics_l2_cache_hit_perc / 100));
-
-    double shared_load_transactions_per_request = std::floor(1.0 * all_metrics.metrics_list.l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld / all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld);
-    auto shared_bank_conflict = (shared_load_transactions_per_request == 1) ? 0 : shared_load_transactions_per_request;
-
-    auto global_data_per_instr_bytes = (32 * (all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_st + all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld)) / all_metrics.metrics_list.smsp__sass_inst_executed;
-
+    // ----------------  Local Memory traffic ---------------- 
+    const auto local_instructions = sum({m.sm__sass_inst_executed_op_local_ld, m.sm__sass_inst_executed_op_local_st});
+    const auto local_loads_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_lsu_mem_local_op_ld, 32.0);
+    const auto local_stores_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_lsu_mem_local_op_st, 32.0);
     // The suggested way is to estimate the L1-missed sectors to L2 for local-memory loads and stores and then compute the percentage of total L2 queries due to LMEM.
     // Estimate the corresponding L1-missed sectors for local-memory loads.
-    auto local_load_l1_missed_sectors =  all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_ld * (1 - ( all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate / 100.0));
+    const auto local_load_l1_missed_sectors = missed(m.l1tex__t_sectors_pipe_lsu_mem_local_op_ld, m.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate);
     // Estimate the corresponding L1-missed sectors for local-memory stores.
-    auto local_store_l1_missed_sectors =  all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_st * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate / 100.0));
+    const auto local_store_l1_missed_sectors = missed(m.l1tex__t_sectors_pipe_lsu_mem_local_op_st, m.l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate);
     // Total L2 sector queries are computed as the sum of read and write sector queries. According to the Nsight Compute Nvprof Transition Guide: https://archive.docs.nvidia.com/nsight-compute/2022.1/NsightComputeCli/index.html#nvprof-guide
     // total read  = read  + atom + red
     // total write = write + atom + red
     // Hence atomic and reduction sectors contribute to both sides and are counted twice.
-    auto total_l2_queries = all_metrics.metrics_list.lts__t_sectors_op_read + all_metrics.metrics_list.lts__t_sectors_op_write + 2 * all_metrics.metrics_list.lts__t_sectors_op_atom + 2 * all_metrics.metrics_list.lts__t_sectors_op_red;
+    // lts__t_sectors_srcunit_tex_op_read + lts__t_sectors_srcunit_tex_op_write + 2 * lts__t_sectors_srcunit_tex_op_atom + 2 * lts__t_sectors_srcunit_tex_op_red
+    const auto total_l2_queries = sum({m.lts__t_sectors_op_read, m.lts__t_sectors_op_write, scale(m.lts__t_sectors_op_atom, 2.0), scale(m.lts__t_sectors_op_red, 2.0)});
     // Approximate the share of total L2 read/write sector traffic caused by local-memory accesses that miss in L1.
-    auto estimated_l2_queries_lmem_allSM = local_load_l1_missed_sectors + local_store_l1_missed_sectors;
-    auto l2_queries_lmem_percent = 100.0f * estimated_l2_queries_lmem_allSM / total_l2_queries; // multiply by 100 to get percentage
+    const auto estimated_l2_queries_lmem_allSM = sum({local_load_l1_missed_sectors, local_store_l1_missed_sectors});
+    const auto l2_queries_lmem_percent = ratio(estimated_l2_queries_lmem_allSM, total_l2_queries, 100.0); // multiply by 100 to get percentage
+    const auto local_loads_l1_to_l2_bytes = scale(local_load_l1_missed_sectors, 32.0);
+    const auto local_stores_l1_to_l2_bytes = scale(local_store_l1_missed_sectors, 32.0);
+    // Approximate downstream traffic using aggregate L2 hit rates.
+    const auto loads_l2_to_dram_bytes = missed(sum({global_loads_l1_to_l2_bytes, local_loads_l1_to_l2_bytes}), m.lts__t_sector_op_read_hit_rate);
+    const auto stores_l2_to_dram_bytes = missed(sum({global_stores_l1_to_l2_bytes, local_stores_l1_to_l2_bytes}), m.lts__t_sector_op_write_hit_rate);
+
+    // ---------------- Texture Memory traffic ---------------- 
+    const auto texture_loads_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_tex_mem_texture, 32.0);
+    const auto texture_loads_l1_to_l2_bytes = missed(texture_loads_to_l1_bytes, m.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate);
+    const auto texture_loads_l2_to_dram_bytes = missed(texture_loads_l1_to_l2_bytes, m.lts__t_sector_op_read_hit_rate);
+
+    // ---------------- Atomic/reduction traffic ----------------
+    const auto global_atomics_to_l1_bytes = scale(sum({m.l1tex__t_sectors_pipe_lsu_mem_global_op_red, m.l1tex__t_sectors_pipe_lsu_mem_global_op_atom}), 32.0);
+    // TODO: Revisit these legacy formulas during the atomic-metric review.
+    // Adding two hit percentages does not produce a combined hit rate.
+    const auto global_atomics_l1_cache_hit_perc = sum({m.l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate, m.l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate});
+    const auto global_atomics_l1_to_l2_bytes = missed(global_atomics_to_l1_bytes, global_atomics_l1_cache_hit_perc);
+    const auto global_atomics_l2_cache_hit_perc = sum({m.lts__t_sector_op_red_hit_rate, m.lts__t_sector_op_atom_hit_rate});
+    const auto global_atomics_l2_to_dram_bytes = missed(global_atomics_l1_to_l2_bytes, global_atomics_l2_cache_hit_perc);
+
+    // ---------------- Shared Memory activity ----------------
+    const auto shared_instructions = sum({m.sm__sass_inst_executed_op_shared_ld, m.sm__sass_inst_executed_op_shared_st});
+    // TODO: Replace the legacy wavefronts-per-instruction calculation during the shared-memory metric review.
+    const auto shared_load_ratio = ratio(m.l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld, m.sm__sass_inst_executed_op_shared_ld);
+    Metric shared_bank_conflict;
+    if (shared_load_ratio)
+    {
+        const double shared_load_transactions_per_request = std::floor(*shared_load_ratio);
+        shared_bank_conflict = (shared_load_transactions_per_request == 1.0) ? 0.0 : shared_load_transactions_per_request;
+    }
 
     return {
         {"general", {
-            {"total_instructions", all_metrics.metrics_list.smsp__sass_inst_executed},
-            {"l2_queries", total_l2_queries},
-            {"l2_cache_hit_perc", all_metrics.metrics_list.lts__t_sector_hit_rate},
-            {"loads_l2_cache_hit_perc", all_metrics.metrics_list.lts__t_sector_op_read_hit_rate},
-            {"stores_l2_cache_hit_perc", all_metrics.metrics_list.lts__t_sector_op_write_hit_rate},
-            {"loads_l2_to_dram_bytes", loads_l2_to_dram_bytes},
-            {"stores_l2_to_dram_bytes", stores_l2_to_dram_bytes},
+            {"total_instructions", metric_to_json(m.smsp__sass_inst_executed)},
+            {"l2_queries", metric_to_json(total_l2_queries)},
+            {"l2_cache_hit_perc", metric_to_json(m.lts__t_sector_hit_rate)},
+            {"loads_l2_cache_hit_perc", metric_to_json(m.lts__t_sector_op_read_hit_rate)},
+            {"stores_l2_cache_hit_perc", metric_to_json(m.lts__t_sector_op_write_hit_rate)},
+            {"loads_l2_to_dram_bytes", metric_to_json(loads_l2_to_dram_bytes)},
+            {"stores_l2_to_dram_bytes", metric_to_json(stores_l2_to_dram_bytes)},
         }},
         {"global", {
-            {"instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_global_ld + all_metrics.metrics_list.sm__sass_inst_executed_op_global_st},
-            {"bytes_per_instruction", global_data_per_instr_bytes},
+            {"instructions", metric_to_json(global_instructions)},
+            {"bytes_per_instruction", metric_to_json(global_data_per_instr_bytes)},
 
-            {"loads_instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_global_ld},
-            {"loads_to_l1_bytes", 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld},
-            {"loads_l1_cache_hit_perc", all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate},
-            {"loads_l1_to_l2_bytes", global_loads_l1_to_l2_bytes},
+            {"loads_instructions", metric_to_json(m.sm__sass_inst_executed_op_global_ld)},
+            {"loads_to_l1_bytes", metric_to_json(global_loads_to_l1_bytes)},
+            {"loads_l1_cache_hit_perc", metric_to_json(m.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate)},
+            {"loads_l1_to_l2_bytes", metric_to_json(global_loads_l1_to_l2_bytes)},
 
-            {"stores_instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_global_st},
-            {"stores_to_l1_bytes", 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_st},
-            {"stores_l1_cache_hit_perc", all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate},
-            {"stores_l1_to_l2_bytes", global_stores_l1_to_l2_bytes},
+            {"stores_instructions", metric_to_json(m.sm__sass_inst_executed_op_global_st)},
+            {"stores_to_l1_bytes", metric_to_json(global_stores_to_l1_bytes)},
+            {"stores_l1_cache_hit_perc", metric_to_json(m.l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate)},
+            {"stores_l1_to_l2_bytes", metric_to_json(global_stores_l1_to_l2_bytes)},
 
-            {"atomic_to_l1_bytes", global_atomics_to_l1_bytes},
-            {"atomic_l1_cache_hit_perc", global_atomics_l1_cache_hit_perc},
-            {"atomics_l1_to_l2_bytes", global_atomics_l1_to_l2_bytes},
-            {"atomics_l2_cache_hit_perc", global_atomics_l2_cache_hit_perc},
-            {"atomics_l2_to_dram_bytes", global_atomics_l2_to_dram_bytes},
+            {"atomic_to_l1_bytes", metric_to_json(global_atomics_to_l1_bytes)},
+            {"atomic_l1_cache_hit_perc", metric_to_json(global_atomics_l1_cache_hit_perc)},
+            {"atomics_l1_to_l2_bytes", metric_to_json(global_atomics_l1_to_l2_bytes)},
+            {"atomics_l2_cache_hit_perc", metric_to_json(global_atomics_l2_cache_hit_perc)},
+            {"atomics_l2_to_dram_bytes", metric_to_json(global_atomics_l2_to_dram_bytes)},
         }},
         {"local", {
-            {"instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_local_ld + all_metrics.metrics_list.sm__sass_inst_executed_op_local_st},
-            {"l2_queries_perc", l2_queries_lmem_percent},
+            {"instructions", metric_to_json(local_instructions)},
+            {"l2_queries_perc", metric_to_json(l2_queries_lmem_percent)},
 
-            {"loads_instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_local_ld},
-            {"loads_to_l1_bytes", 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_ld},
-            {"loads_l1_cache_hit_perc", all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate},
-            {"loads_l1_to_l2_bytes", local_loads_l1_to_l2_bytes},
+            {"loads_instructions", metric_to_json(m.sm__sass_inst_executed_op_local_ld)},
+            {"loads_to_l1_bytes", metric_to_json(local_loads_to_l1_bytes)},
+            {"loads_l1_cache_hit_perc", metric_to_json(m.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate)},
+            {"loads_l1_to_l2_bytes", metric_to_json(local_loads_l1_to_l2_bytes)},
 
-            {"stores_instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_local_st},
-            {"stores_to_l1_bytes", 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_st},
-            {"stores_l1_cache_hit_perc", all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate},
-            {"stores_l1_to_l2_bytes", local_stores_l1_to_l2_bytes},
+            {"stores_instructions", metric_to_json(m.sm__sass_inst_executed_op_local_st)},
+            {"stores_to_l1_bytes", metric_to_json(local_stores_to_l1_bytes)},
+            {"stores_l1_cache_hit_perc", metric_to_json(m.l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate)},
+            {"stores_l1_to_l2_bytes", metric_to_json(local_stores_l1_to_l2_bytes)},
         }},
         {"shared", {
-            {"instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld + all_metrics.metrics_list.sm__sass_inst_executed_op_shared_st},
+            {"instructions", metric_to_json(shared_instructions)},
 
-            {"loads_instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld},
-            {"loads_efficiency_perc", all_metrics.metrics_list.smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld},
-            {"loads_bank_conflict", shared_bank_conflict},
+            {"loads_instructions", metric_to_json(m.sm__sass_inst_executed_op_shared_ld)},
+            {"loads_efficiency_perc", metric_to_json(m.smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld)},
+            {"loads_bank_conflict", metric_to_json(shared_bank_conflict)},
 
-            {"stores_instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_shared_st},
-            {"ldgsts_instructions", all_metrics.metrics_list.smsp__inst_executed_op_ldgsts}
+            {"stores_instructions", metric_to_json(m.sm__sass_inst_executed_op_shared_st)},
+            {"ldgsts_instructions", metric_to_json(m.smsp__inst_executed_op_ldgsts)},
         }},
         {"texture", {
-            {"instructions", all_metrics.metrics_list.sm__sass_inst_executed_op_texture},
-            {"loads_to_l1_bytes", all_metrics.metrics_list.l1tex__t_sectors_pipe_tex_mem_texture},
-            {"loads_l1_cache_hit_perc", all_metrics.metrics_list.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate},
-            {"loads_l1_to_l2_bytes", texture_loads_l1_to_l2_bytes},
-            {"loads_l2_to_dram_bytes", texture_loads_l2_to_dram_bytes},
+            {"instructions", metric_to_json(m.sm__sass_inst_executed_op_texture)},
+            {"loads_to_l1_bytes", metric_to_json(texture_loads_to_l1_bytes)},
+            {"loads_l1_cache_hit_perc", metric_to_json(m.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate)},
+            {"loads_l1_to_l2_bytes", metric_to_json(texture_loads_l1_to_l2_bytes)},
+            {"loads_l2_to_dram_bytes", metric_to_json(texture_loads_l2_to_dram_bytes)},
         }}
     };
 }
 
 void load_data_memory_flow(const kernel_metrics &all_metrics)
 {
+    const auto &m = all_metrics.metrics_list;
     // std::cout << "For kernel name: " << all_metrics.kernel_name << std::endl;
 
     // ---------------- GLOBAL and LOCAL LOAD OPERATIONS ---------------------
     // involves global memory, local memory, L1, L2, DRAM
-    std::cout << "Kernel ---- request load data ----> Global Memory " << all_metrics.metrics_list.sm__sass_inst_executed_op_global_ld << " instructions" << std::endl;
+    // Currently, this function is only called for kernels that have register spilling occurrence, so we will only consider local memory load operations here. 
+    print_quantity("Kernel ---- request load data ----> Global Memory ", m.sm__sass_inst_executed_op_global_ld, " instructions"); // add local memory together (?)
 
-    std::cout << "Global memory ---- request load data ----> L1 cache " << 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld << " bytes" << std::endl;
-    std::cout << "L1 Cache miss % (due to global memory load request) " << 100 - all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate << std::endl;
-    auto requests_l1_l2_global_ld = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate / 100));
-    std::cout << "L1 cache ---- request load data ----> L2 cache (due to global memory load request) " << requests_l1_l2_global_ld << " bytes" << std::endl; // add local memory together (?)
+    const auto global_loads_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_lsu_mem_global_op_ld, 32.0);
+    const auto global_loads_l1_miss_perc = missed(Metric{100.0}, m.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate);
+    const auto requests_l1_l2_global_ld = missed(global_loads_to_l1_bytes, m.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate);
+
+    print_quantity("Global memory ---- request load data ----> L1 cache ", global_loads_to_l1_bytes, " bytes");
+    print_quantity("L1 Cache miss % (due to global memory load request) ", global_loads_l1_miss_perc, " %");
+    print_quantity("L1 cache ---- request load data ----> L2 cache (due to global memory load request) ", requests_l1_l2_global_ld, " bytes");
 
     std::cout << "Local memory used in case of register spilling . . ." << std::endl;
-    std::cout << "Local memory ---- request load data ----> L1 cache " << 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_ld << " bytes" << std::endl;
-    std::cout << "L1 Cache miss % (due to local memory load request) " << 100 - all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate << std::endl;
-    auto requests_l1_l2_local_ld = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_ld) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate / 100));
-    std::cout << "L1 cache ---- request load data ----> L2 cache (due to local memory load request) " << requests_l1_l2_local_ld << " bytes" << std::endl; // add local memory together (?)
+    const auto local_loads_to_l1_bytes = scale(m.l1tex__t_sectors_pipe_lsu_mem_local_op_ld, 32.0);
+    const auto local_loads_l1_miss_perc = missed(Metric{100.0}, m.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate);
+    const auto requests_l1_l2_local_ld = missed(local_loads_to_l1_bytes, m.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate);
 
-    std::cout << "L2 Cache miss % (due to L1 load data request) " << 100 - all_metrics.metrics_list.lts__t_sector_op_read_hit_rate << std::endl;
-    auto requests_l2_dram_ld = (requests_l1_l2_global_ld + requests_l1_l2_local_ld) * (1 - (all_metrics.metrics_list.lts__t_sector_op_read_hit_rate / 100));
-    std::cout << "L2 cache ---- request load data ----> DRAM " << requests_l2_dram_ld << " bytes" << std::endl;
+    print_quantity("Local memory ---- request load data ----> L1 cache ", local_loads_to_l1_bytes, " bytes");
+    print_quantity("L1 Cache miss % (due to local memory load request) ", local_loads_l1_miss_perc, " %");
+    print_quantity("L1 cache ---- request load data ----> L2 cache (due to local memory load request) ", requests_l1_l2_local_ld, " bytes");
+
+    const auto loads_l2_miss_perc = missed(Metric{100.0}, m.lts__t_sector_op_read_hit_rate);
+    const auto requests_l2_dram_ld = missed(sum({requests_l1_l2_global_ld, requests_l1_l2_local_ld}), m.lts__t_sector_op_read_hit_rate);
+
+    print_quantity("L2 Cache miss % (due to L1 load data request) ", loads_l2_miss_perc, " %");
+    print_quantity("L2 cache ---- request load data ----> DRAM ", requests_l2_dram_ld, " bytes");
 }
 
 void atomic_data_memory_flow(const kernel_metrics &all_metrics)
@@ -692,20 +782,20 @@ void atomic_data_memory_flow(const kernel_metrics &all_metrics)
 
     // ---------------- ATOMIC OPERATIONS ---------------------
     // involves shared memory, global memory, L1, L2, DRAM
-    auto red_atom_requests = all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_red + all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_atom;
-    std::cout << "Global memory ---- request reduction/atomic data ----> L1 cache " << 32 * red_atom_requests << " bytes" << std::endl;
-    auto l1_red_atom_hit_rate = all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate + all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate;
-    std::cout << "L1 Cache miss % (due to global memory atomic request) " << 100 - l1_red_atom_hit_rate << std::endl;
-    auto requests_l1_l2_global_red = (32 * red_atom_requests) * (1 - (l1_red_atom_hit_rate / 100));
-    std::cout << "L1 cache ---- request atomic data ----> L2 cache (due to global memory atomic request) " << requests_l1_l2_global_red << " bytes" << std::endl;
+    auto red_atom_requests = sum({all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_red, all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_atom});
+    print_quantity("Global memory ---- request reduction/atomic data ----> L1 cache ", scale(red_atom_requests, 32.0), " bytes");
+    auto l1_red_atom_hit_rate = sum({all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate, all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate});
+    print_quantity("L1 Cache miss % (due to global memory atomic request) ", difference(Metric{100.0}, l1_red_atom_hit_rate));
+    auto requests_l1_l2_global_red = missed(scale(red_atom_requests, 32.0), l1_red_atom_hit_rate);
+    print_quantity("L1 cache ---- request atomic data ----> L2 cache (due to global memory atomic request) ", requests_l1_l2_global_red, " bytes");
 
-    auto lts_red_atom_hit_rate = all_metrics.metrics_list.lts__t_sector_op_red_hit_rate + all_metrics.metrics_list.lts__t_sector_op_atom_hit_rate;
-    std::cout << "L2 Cache miss % (due to L1 atomic data request) " << 100 - lts_red_atom_hit_rate << std::endl;
-    auto requests_l2_dram_red = (requests_l1_l2_global_red) * (1 - (lts_red_atom_hit_rate / 100));
-    std::cout << "L2 cache ---- request atomic data ----> DRAM " << requests_l2_dram_red << " bytes" << std::endl;
+    auto lts_red_atom_hit_rate = sum({all_metrics.metrics_list.lts__t_sector_op_red_hit_rate, all_metrics.metrics_list.lts__t_sector_op_atom_hit_rate});
+    print_quantity("L2 Cache miss % (due to L1 atomic data request) ", difference(Metric{100.0}, lts_red_atom_hit_rate));
+    auto requests_l2_dram_red = missed(requests_l1_l2_global_red, lts_red_atom_hit_rate);
+    print_quantity("L2 cache ---- request atomic data ----> DRAM ", requests_l2_dram_red, " bytes");
 
     std::cout << "Incase using shared memory for atomics . . . " << std::endl;
-    std::cout << "Kernel ---- request atomic data ----> Shared Memory " << all_metrics.metrics_list.sm__sass_data_bytes_mem_shared_op_atom << " bytes" << std::endl;
+    print_quantity("Kernel ---- request atomic data ----> Shared Memory ", all_metrics.metrics_list.sm__sass_data_bytes_mem_shared_op_atom, " bytes");
 }
 
 void texture_data_memory_flow(const kernel_metrics &all_metrics)
@@ -714,16 +804,16 @@ void texture_data_memory_flow(const kernel_metrics &all_metrics)
 
     // ---------------- TEXTURE LOAD OPERATIONS ---------------------
     // involves texture memory, L1, L2, DRAM
-    std::cout << "Kernel ---- request load data ----> Texture Memory " << all_metrics.metrics_list.sm__sass_inst_executed_op_texture << " instructions" << std::endl;
+    print_quantity("Kernel ---- request load data ----> Texture Memory ", all_metrics.metrics_list.sm__sass_inst_executed_op_texture, " instructions");
 
-    std::cout << "Texture memory ---- request load data ----> L1 cache " << 32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_tex_mem_texture << " bytes" << std::endl;
-    std::cout << "L1 Cache miss % (due to texture memory load request) " << 100 - all_metrics.metrics_list.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate << std::endl;
-    auto requests_l1_l2_texture_ld = (32 * all_metrics.metrics_list.l1tex__t_sectors_pipe_tex_mem_texture) * (1 - (all_metrics.metrics_list.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate / 100));
-    std::cout << "L1 cache ---- request load data ----> L2 cache (due to texture memory load request) " << requests_l1_l2_texture_ld << " bytes" << std::endl; // add local memory together (?)
+    print_quantity("Texture memory ---- request load data ----> L1 cache ", scale(all_metrics.metrics_list.l1tex__t_sectors_pipe_tex_mem_texture, 32.0), " bytes");
+    print_quantity("L1 Cache miss % (due to texture memory load request) ", difference(Metric{100.0}, all_metrics.metrics_list.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate));
+    auto requests_l1_l2_texture_ld = missed(scale(all_metrics.metrics_list.l1tex__t_sectors_pipe_tex_mem_texture, 32.0), all_metrics.metrics_list.l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate);
+    print_quantity("L1 cache ---- request load data ----> L2 cache (due to texture memory load request) ", requests_l1_l2_texture_ld, " bytes"); // add local memory together (?)
 
-    std::cout << "L2 Cache miss % (due to L1 load data request) " << 100 - all_metrics.metrics_list.lts__t_sector_op_read_hit_rate << std::endl; // no metrics found for texture-only L2 cache hit %
-    auto requests_l2_dram_ld = (requests_l1_l2_texture_ld) * (1 - (all_metrics.metrics_list.lts__t_sector_op_read_hit_rate / 100));
-    std::cout << "L2 cache ---- request load data ----> DRAM " << requests_l2_dram_ld << " bytes" << std::endl;
+    print_quantity("L2 Cache miss % (due to L1 load data request) ", difference(Metric{100.0}, all_metrics.metrics_list.lts__t_sector_op_read_hit_rate)); // no metrics found for texture-only L2 cache hit %
+    auto requests_l2_dram_ld = missed(requests_l1_l2_texture_ld, all_metrics.metrics_list.lts__t_sector_op_read_hit_rate);
+    print_quantity("L2 cache ---- request load data ----> DRAM ", requests_l2_dram_ld, " bytes");
 }
 
 void shared_data_memory_flow(const kernel_metrics &all_metrics)
@@ -732,7 +822,7 @@ void shared_data_memory_flow(const kernel_metrics &all_metrics)
 
     // ---------------- SHARED MEMORY LOAD OPERATIONS ---------------------
     // involves shared memory
-    std::cout << "Kernel ---- request load data ----> Shared Memory " << all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld << " instructions" << std::endl;
+    print_quantity("Kernel ---- request load data ----> Shared Memory ", all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld, " instructions");
 }
 
 void bypass_L1(const kernel_metrics &all_metrics)
@@ -745,18 +835,18 @@ void bypass_L1(const kernel_metrics &all_metrics)
     // if (all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate < threshold_l1_hit)
     {
         // A memory "request" is an instruction which accesses memory, and a "transaction" is the movement of a unit of data between two regions of memory.
-        std::cout << "Low L1 cache hit: " << all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate << " %" << std::endl;
+        print_quantity("Low L1 cache hit: ", all_metrics.metrics_list.l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate, " %");
 
-        if (all_metrics.metrics_list.l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth > threshold_l1_l2_bandwidth)
+        if (all_metrics.metrics_list.l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth && *all_metrics.metrics_list.l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth > threshold_l1_l2_bandwidth)
         {
-            std::cout << "High L1-L2 bandwidth wrt to sustained peak load : " << all_metrics.metrics_list.l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth << " %" << std::endl;
+            print_quantity("High L1-L2 bandwidth wrt to sustained peak load : ", all_metrics.metrics_list.l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld_bandwidth, " %");
             /*
             Check https://docs.nvidia.com/nsight-compute/ProfilingGuide/
             % Peak to L2: Percentage of peak utilization of the L1-to-XBAR interface, used to send L2 cache requests.
             If this number is high, the workload is likely dominated by scattered {writes, atomics, reductions},
             which can increase the latency and cause warp stalls.
             */
-            std::cout << "L1 bytes transacted per request made: " << 32 * all_metrics.metrics_list.l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld << " bytes/request" << std::endl;
+            print_quantity("L1 bytes transacted per request made: ", scale(all_metrics.metrics_list.l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld, 32.0), " bytes/request");
             std::cout << "For low L1 cache hit, high L1-l2 bandwidth and high L1 transactions per request, consider bypassing L1 and go directly to L2" << std::endl;
         }
     }
@@ -773,23 +863,23 @@ void coalescing_efficiency(const kernel_metrics &all_metrics)
 
     // coalescing_efficiency is given as ratio of total number of global memory instructions executed to corresponding number of global memory transactions issued
     // https://link.springer.com/content/pdf/10.1007/s10766-022-00729-2.pdf?pdf=button%20sticky
-    double coal_eff = (all_metrics.metrics_list.smsp__inst_executed_op_global_ld) / (all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld);
+    auto coal_eff = ratio(all_metrics.metrics_list.smsp__inst_executed_op_global_ld, all_metrics.metrics_list.l1tex__t_sectors_pipe_lsu_mem_global_op_ld);
     // auto coal_eff_threshold = 0.04;     // threshold set for almost fully divergent code (which is 1 thread/32 threads ~ 3%)
     auto coal_eff_threshold = 0.9; // for demo purposes, set at 90%
     // if (coal_eff < coal_eff_threshold)
     {
-        std::cout << "Low Coalescing efficiency: " << coal_eff * 100 << " %" << std::endl;
+        print_quantity("Low Coalescing efficiency: ", scale(coal_eff, 100.0), " %");
         // For global memory coalescing
-        double excess_sectors_global = all_metrics.metrics_list.memory_l2_theoretical_sectors_global - all_metrics.metrics_list.memory_l2_theoretical_sectors_global_ideal;
-        if (excess_sectors_global > 0)
+        auto excess_sectors_global = difference(all_metrics.metrics_list.memory_l2_theoretical_sectors_global, all_metrics.metrics_list.memory_l2_theoretical_sectors_global_ideal);
+        if (excess_sectors_global && *excess_sectors_global > 0.0)
         {
-            std::cout << "Excessive bytes requested in L2 from global memory: " << 32 * excess_sectors_global << " bytes. This can be due to uncoalesced access to global memory" << std::endl;
+            print_quantity("Excessive bytes requested in L2 from global memory: ", scale(excess_sectors_global, 32.0), " bytes. This can be due to uncoalesced access to global memory");
         }
         // For shared memory coalescing
-        double excess_sectors_shared = all_metrics.metrics_list.memory_l1_wavefronts_shared - all_metrics.metrics_list.memory_l1_wavefronts_shared_ideal;
-        if (excess_sectors_shared > 0)
+        auto excess_sectors_shared = difference(all_metrics.metrics_list.memory_l1_wavefronts_shared, all_metrics.metrics_list.memory_l1_wavefronts_shared_ideal);
+        if (excess_sectors_shared && *excess_sectors_shared > 0.0)
         {
-            std::cout << "Excessive bytes requested in L1 from shared memory: " << 32 * excess_sectors_shared << " bytes. This can be due to uncoalesced access to shared memory" << std::endl;
+            print_quantity("Excessive bytes requested in L1 from shared memory: ", scale(excess_sectors_shared, 32.0), " bytes. This can be due to uncoalesced access to shared memory");
             // DOUBT: can we multiply by 32 to get the bytes? For the shared memory case, we get wavefronts and not sectors
         }
     }
@@ -800,15 +890,26 @@ void shared_memory_bank_conflict(const kernel_metrics &all_metrics)
     // std::cout << "For kernel name: " << all_metrics.kernel_name << std::endl;
     // https://github.com/Kobzol/hardware-effects-gpu/blob/master/bank-conflicts/README.md
     // Incase of bank conflicts, the shared memory efficiency will be quite low
-    std::cout << "Shared memory efficiency for load operations: " << all_metrics.metrics_list.smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld << " %" << std::endl;
+    print_quantity("Shared memory efficiency for load operations: ", all_metrics.metrics_list.smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld, " %");
     // Incase of n-way bank conflict, shared_load_transactions_per_request should be n
-    if (all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld == 0)
+     if (!all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld)
+    {
+        std::cout << "N/A" << std::endl;
+    }
+    else if (*all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld == 0)
     {
         std::cout << "No shared memory data request made" << std::endl;
     }
     else
     {
-        double shared_load_transactions_per_request = std::floor(1.0 * all_metrics.metrics_list.l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld / all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld);
+        auto transactions_per_request = ratio(all_metrics.metrics_list.l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld, all_metrics.metrics_list.sm__sass_inst_executed_op_shared_ld);
+        if (!transactions_per_request)
+        {
+            std::cout << "N/A" << std::endl;
+            return;
+        }
+
+        double shared_load_transactions_per_request = std::floor(*transactions_per_request);
         (shared_load_transactions_per_request == 1) ? std::cout << "No bank conflicts detected" << std::endl : std::cout << shared_load_transactions_per_request << "-way bank conflict detected in shared memory acccess" << std::endl;
     }
 }

@@ -117,8 +117,8 @@ json merge_analysis_use_texture(const json& static_result, std::unordered_map<st
                 texture_data_memory_flow(metric_map[k_metric]); // show the memory flow (to check texture memory flow)
 
                 // copied use_texture_memory_analysis from stalls_static_analysis_relation() method
-                std::cout << "If you are using texture memory, check Tex Throttle: " << v_metric.metrics_list.smsp__warp_issue_stalled_tex_throttle_per_warp_active << " %" << std::endl;
-                std::cout << "If you are using texture memory, check Long Scoreboard: " << v_metric.metrics_list.smsp__warp_issue_stalled_long_scoreboard_per_warp_active << " %" << std::endl;
+                print_quantity("If you are using texture memory, check Tex Throttle: ", v_metric.metrics_list.smsp__warp_issue_stalled_tex_throttle_per_warp_active, " %");
+                print_quantity("If you are using texture memory, check Long Scoreboard: ", v_metric.metrics_list.smsp__warp_issue_stalled_long_scoreboard_per_warp_active, " %");
             }
         }
 

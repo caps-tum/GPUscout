@@ -115,7 +115,7 @@ int main(int argc, char **argv)
             continue;
         }
         json_metrics[v_metric.kernel_name] = total_memory_flow(v_metric, sm_count);
-        json_metrics[v_metric.kernel_name]["misc"] = v_metric.metrics_list;
+        json_metrics[v_metric.kernel_name]["misc"] = export_misc_metrics(v_metric.metrics_list);
     }
     result["metrics"] = json_metrics;
 

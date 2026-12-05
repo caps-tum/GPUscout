@@ -91,17 +91,22 @@ json merge_analysis_divergence(const json& static_result, std::unordered_map<std
         {
             if ((k_metric == krn_name)) // analyze for the same kernel (sass analysis and metric analysis)
             {
-                double branch_divergence_percent = 100.0 * v_metric.metrics_list.sm__sass_branch_targets_threads_divergent / v_metric.metrics_list.sm__sass_branch_targets;
-                if (branch_divergence_percent > 0)
+                auto branch_divergence_percent = ratio(v_metric.metrics_list.sm__sass_branch_targets_threads_divergent, v_metric.metrics_list.sm__sass_branch_targets, 100.0);
+                if (!branch_divergence_percent)
                 {
-                    std::cout << "WARNING   ::  Average number of branches that diverge in your code: " << branch_divergence_percent << " %" << std::endl;
+                    std::cout << "N/A" << std::endl;
+                }
+                else if (*branch_divergence_percent > 0)
+                {
+                    print_quantity("WARNING   ::  Average number of branches that diverge in your code: ", branch_divergence_percent, " %");
                 }
                 else
                 {
                     std::cout << "INFO  ::  No branches are diverging in your code" << std::endl;
                 }
                 kernel_result["metrics"] = {
-                    {"branch_divergence_perc", branch_divergence_percent}
+                    {"branch_divergence_perc", metric_to_json(branch_divergence_percent)},
+                    {"avg_pred_on_threads_per_inst_executed", metric_to_json(v_metric.metrics_list.smsp__thread_inst_executed_pred_on_per_inst_executed)}
                 };
             }
         }

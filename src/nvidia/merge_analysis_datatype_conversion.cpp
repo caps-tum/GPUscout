@@ -115,14 +115,15 @@ json merge_analysis_datatype_conversion(const json& static_result, std::unordere
             std::cout << "INFO  ::  No F2I conversions found" << std::endl;
         }
 
+        // Map kernel with metrics collected
         for (auto [k_metric, v_metric] : metric_map)
         {
             if ((k_metric == krn_name)) // analyze for the same kernel (sass analysis and metric analysis)
             {
                 // copied datatype_conversions from stalls_static_analysis_relation() method
-                std::cout << "For F2F (32 to 64 bit) conversions, check Tex throttle: " << v_metric.metrics_list.smsp__warp_issue_stalled_tex_throttle_per_warp_active << " %" << std::endl;
-                std::cout << "For I2F and F2F (32 bit only) conversions, check MIO throttle: " << v_metric.metrics_list.smsp__warp_issue_stalled_mio_throttle_per_warp_active << " %" << std::endl;
-                std::cout << "For I2F and F2F (32 bit only) conversions, check Short Scoreboard: " << v_metric.metrics_list.smsp__warp_issue_stalled_short_scoreboard_per_warp_active << " %" << std::endl;
+                print_quantity("For F2F (32 to 64 bit) conversions, check Tex throttle: ", v_metric.metrics_list.smsp__warp_issue_stalled_tex_throttle_per_warp_active, " %");
+                print_quantity("For I2F and F2F (32 bit only) conversions, check MIO throttle: ", v_metric.metrics_list.smsp__warp_issue_stalled_mio_throttle_per_warp_active, " %");
+                print_quantity("For I2F and F2F (32 bit only) conversions, check Short Scoreboard: ", v_metric.metrics_list.smsp__warp_issue_stalled_short_scoreboard_per_warp_active, " %");
             }
         }
         final_result[krn_name] = krn_result;

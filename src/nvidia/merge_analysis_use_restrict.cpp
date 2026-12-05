@@ -141,7 +141,7 @@ json merge_analysis_restrict(const json& static_result, std::unordered_map<std::
         {
             if ((k_metric == krn_name)) // analyze for the same kernel (sass analysis and metric analysis)
             {
-                std::cout << "If using __restrict__ (read-only cache), check IMC miss: " << v_metric.metrics_list.smsp__warp_issue_stalled_imc_miss_per_warp_active << " % per warp active" << std::endl;
+                print_quantity("LG Throttle: ", v_metric.metrics_list.smsp__warp_issue_stalled_lg_throttle_per_warp_active, "% per active warp");
             }
         }
 

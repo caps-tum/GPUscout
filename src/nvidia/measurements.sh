@@ -386,129 +386,136 @@ fi
 _metrics_register_spilling=(
     smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
     smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct
-    smsp__inst_executed_op_local_ld.sum
-    smsp__inst_executed_op_local_st.sum
+    smsp__warps_active.sum
     l1tex__t_sector_hit_rate.pct
-    lts__t_sectors_op_read.sum
-    lts__t_sectors_op_write.sum
-    lts__t_sectors_op_atom.sum
-    lts__t_sectors_op_red.sum
     sm__sass_inst_executed_op_global_ld.sum
     l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum
     l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate.pct
+    l1tex__t_sectors_pipe_lsu_mem_local_op_st.sum
+    l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate.pct
     l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum
     l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate.pct
-    lts__t_sector_op_read_hit_rate.pct
+    sm__warps_active.avg.pct_of_peak_sustained_active
+    smsp__sass_inst_executed.sum
+    sm__sass_inst_executed_op_local_ld.sum
+    sm__sass_inst_executed_op_local_st.sum
+    lts__t_sectors_srcunit_tex.sum
+    lts__t_sectors_srcunit_tex_op_read.sum
+    lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum
 )
 # __restrict__
 _metrics_use_restrict=(
-    smsp__warp_issue_stalled_imc_miss_per_warp_active.pct
+    smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct
+    sm__sass_inst_executed_op_global_ld.sum
+    sm__warps_active.avg.pct_of_peak_sustained_active
+    smsp__warps_active.sum
+    smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
 )
 # Vectorization
 _metrics_vectorization=(
     smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
     sm__warps_active.avg.pct_of_peak_sustained_active
+    smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct
+    sm__sass_inst_executed_op_global_ld.sum
+    smsp__sass_inst_executed.sum
+    smsp__warps_active.sum
 )
 # Global atomics (includes atomic_data_memory_flow helper metrics)
 _metrics_global_atomics=(
     smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct
     smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
     smsp__warp_issue_stalled_mio_throttle_per_warp_active.pct
-    l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum
+    smsp__warps_active.sum
     l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum
-    l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate.pct
+    l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum
     l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate.pct
-    lts__t_sector_op_red_hit_rate.pct
-    lts__t_sector_op_atom_hit_rate.pct
+    l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate.pct
+    lts__t_sectors_srcunit_tex_aperture_device_op_atom.sum
+    lts__t_sectors_srcunit_tex_aperture_device_op_red.sum
+    lts__t_sectors_srcunit_tex_aperture_device_op_atom_lookup_hit.sum
+    lts__t_sectors_srcunit_tex_aperture_device_op_red_lookup_hit.sum
     sm__sass_data_bytes_mem_shared_op_atom.sum
 )
 # Warp divergence
 _metrics_warp_divergence=(
     sm__sass_branch_targets.avg
     sm__sass_branch_targets_threads_divergent.avg
+    smsp__thread_inst_executed_pred_on_per_inst_executed.ratio    
 )
 # Texture (includes texture_data_memory_flow helper metrics)
 _metrics_use_texture=(
     smsp__warp_issue_stalled_tex_throttle_per_warp_active.pct
     smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
+    smsp__warps_active.sum
     sm__sass_inst_executed_op_texture.sum
-    l1tex__t_sectors_pipe_tex_mem_texture.sum
+    l1tex__t_sector_hit_rate.pct
+    l1tex__t_sectors_pipe_tex_mem_texture_op_tex.sum
     l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate.pct
-    lts__t_sector_op_read_hit_rate.pct
+    lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum
+    lts__t_sectors_srcunit_tex_op_read.sum
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum
+    l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate.pct
+    sm__sass_inst_executed_op_global_ld.sum
 )
 # Shared (includes shared_data_memory_flow + shared_memory_bank_conflict helper metrics)
 _metrics_use_shared=(
     smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
     smsp__warp_issue_stalled_mio_throttle_per_warp_active.pct
+    smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct
     sm__sass_inst_executed_op_shared_ld.sum
     smsp__sass_average_data_bytes_per_wavefront_mem_shared_op_ld.pct
-    l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum
+    l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum
+    smsp__warps_active.sum
+    sm__sass_inst_executed_op_global_ld.sum
 )
 # Datatype conversion
 _metrics_datatype_conversion=(
     smsp__warp_issue_stalled_tex_throttle_per_warp_active.pct
     smsp__warp_issue_stalled_mio_throttle_per_warp_active.pct
     smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct
+    smsp__warps_active.sum
+    smsp__sass_thread_inst_executed_op_conversion_pred_on.sum
+    smsp__sass_thread_inst_executed_pred_on.sum
 )
 # Deadlock detection does not use NCU metrics.
 
-# Metrics needed by JSON export (save_to_json -> total_memory_flow + misc).
-_metrics_json_export=(
-            # total_memory_flow() inputs
-            l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum
-            l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate.pct
-            l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum
-            l1tex__t_sector_pipe_lsu_mem_global_op_st_hit_rate.pct
-            l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum
-            l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate.pct
-            l1tex__t_sectors_pipe_lsu_mem_local_op_st.sum
-            l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate.pct
-            l1tex__t_sectors_pipe_tex_mem_texture.sum
-            l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate.pct
-            lts__t_sector_op_read_hit_rate.pct
-            lts__t_sector_op_write_hit_rate.pct
-            lts__t_sector_hit_rate.pct
-            l1tex__t_sectors_pipe_lsu_mem_global_op_red.sum
-            l1tex__t_sectors_pipe_lsu_mem_global_op_atom.sum
-            l1tex__t_sector_pipe_lsu_mem_global_op_red_hit_rate.pct
-            l1tex__t_sector_pipe_lsu_mem_global_op_atom_hit_rate.pct
-            lts__t_sector_op_red_hit_rate.pct
-            lts__t_sector_op_atom_hit_rate.pct
-            l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum
-            sm__sass_inst_executed_op_shared_ld.sum
-            sm__sass_inst_executed_op_shared_st.sum
-            sm__sass_inst_executed_op_local_ld.sum
-            sm__sass_inst_executed_op_local_st.sum
-            sm__sass_inst_executed_op_global_ld.sum
-            sm__sass_inst_executed_op_global_st.sum
-            sm__sass_inst_executed_op_texture.sum
-            smsp__sass_inst_executed.sum
-            smsp__inst_executed_op_local_ld.sum
-            smsp__inst_executed_op_local_st.sum
-            l1tex__t_sector_hit_rate.pct
-            lts__t_sectors_op_read.sum
-            lts__t_sectors_op_write.sum
-            lts__t_sectors_op_atom.sum
-            lts__t_sectors_op_red.sum
-            smsp__inst_executed_op_global_ld.sum
-            memory_l2_theoretical_sectors_global
-            memory_l2_theoretical_sectors_global_ideal
-            memory_l1_wavefronts_shared
-            memory_l1_wavefronts_shared_ideal
+# Additional metrics collected when the complete memory graph is enabled.
+_metrics_data_flow_graph=(
+    # Executed instructions shown on the kernel-side arrows
+    sm__sass_inst_executed_op_shared_ld.sum
+    sm__sass_inst_executed_op_shared_st.sum
+    sm__sass_inst_executed_op_local_ld.sum
+    sm__sass_inst_executed_op_local_st.sum
+    sm__sass_inst_executed_op_global_ld.sum
+    sm__sass_inst_executed_op_global_st.sum
+    sm__sass_inst_executed_op_texture.sum
 
-            # "misc" JSON serialization currently includes these
-            sm__warps_active.avg.pct_of_peak_sustained_active
-            smsp__warps_active.sum
-            smsp__warp_issue_stalled_barrier_per_warp_active.pct
-            smsp__warp_issue_stalled_membar_per_warp_active.pct
-            smsp__warp_issue_stalled_short_scoreboard_per_warp_active.pct
-            smsp__warp_issue_stalled_wait_per_warp_active.pct
-            smsp__warp_issue_stalled_imc_miss_per_warp_active.pct
-            smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct
-            smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct
-            smsp__warp_issue_stalled_mio_throttle_per_warp_active.pct
-            smsp__warp_issue_stalled_tex_throttle_per_warp_active.pct
-        )
+    # L1TEX sector volumes and load hit rates
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum
+    l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate.pct
+    l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum
+    l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum
+    l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate.pct
+    l1tex__t_sectors_pipe_lsu_mem_local_op_st.sum
+    l1tex__t_sectors_pipe_tex_mem_texture_op_tex.sum
+    l1tex__t_sector_pipe_tex_mem_texture_op_tex_hit_rate.pct
+
+    # L2 read/write lookups from L1TEX across all memory apertures
+    lts__t_sectors_srcunit_tex_op_read.sum
+    lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum
+    lts__t_sectors_srcunit_tex_op_write.sum
+    lts__t_sectors_srcunit_tex_op_write_lookup_hit.sum
+
+    # Device hits feed the existing texture and device-write views.
+    # Lookup misses are displayed on the Device, System, and Peer branches.
+    lts__t_sectors_srcunit_tex_aperture_device_op_read_lookup_miss.sum
+    lts__t_sectors_srcunit_tex_aperture_device_op_write_lookup_miss.sum
+    lts__t_sectors_srcunit_tex_aperture_sysmem_op_read_lookup_miss.sum
+    lts__t_sectors_srcunit_tex_aperture_sysmem_op_write_lookup_miss.sum
+    lts__t_sectors_srcunit_tex_aperture_peer_op_read_lookup_miss.sum
+    lts__t_sectors_srcunit_tex_aperture_peer_op_write_lookup_miss.sum
+)
+
 ########################################################################
 # Build Per-Kernel Metric Requirements
 ########################################################################
@@ -565,8 +572,10 @@ for kernel in "${selected_candidate_kernels[@]}"; do
         _add_analysis_metrics_to_kernel "${kernel}" "${array_name}"
     done
 
-    if [ "${json}" = true ]; then
-        for metric in "${_metrics_json_export[@]}"; do
+    # JSON export alone does not require additional metrics.
+    # Collect graph metrics only when both JSON and the graph are enabled.
+    if [ "${json}" = true ] && [ "${data_flow_graph}" = true ]; then
+        for metric in "${_metrics_data_flow_graph[@]}"; do
             _add_kernel_metric "${kernel}" "${metric}"
         done
     fi
@@ -883,7 +892,6 @@ else
 
     echo "All NVIDIA merge analyses completed!"
 fi
-echo "All NVIDIA static analyses completed!"
 
 # Merge all individual JSON files
 

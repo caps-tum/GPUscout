@@ -105,7 +105,8 @@ json merge_analysis_divergence(const json& static_result, std::unordered_map<std
                     std::cout << "INFO  ::  No branches are diverging in your code" << std::endl;
                 }
                 kernel_result["metrics"] = {
-                    {"branch_divergence_perc", metric_to_json(branch_divergence_percent)}
+                    {"branch_divergence_perc", metric_to_json(branch_divergence_percent)},
+                    {"avg_pred_on_threads_per_inst_executed", metric_to_json(v_metric.metrics_list.smsp__thread_inst_executed_pred_on_per_inst_executed)}
                 };
             }
         }

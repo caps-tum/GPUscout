@@ -132,11 +132,7 @@ json merge_analysis_register_spill(const json& static_result, std::unordered_map
                 auto local_load_l1_missed_sectors = missed(v_metric.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_ld, v_metric.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_ld_hit_rate);
                 // Estimate the corresponding L1-missed sectors for local-memory stores.
                 auto local_store_l1_missed_sectors = missed(v_metric.metrics_list.l1tex__t_sectors_pipe_lsu_mem_local_op_st, v_metric.metrics_list.l1tex__t_sector_pipe_lsu_mem_local_op_st_hit_rate);
-                // Total L2 sector queries are computed as the sum of read and write sector queries. According to the Nsight Compute Nvprof Transition Guide: https://archive.docs.nvidia.com/nsight-compute/2022.1/NsightComputeCli/index.html#nvprof-guide
-                // total read  = read  + atom + red
-                // total write = write + atom + red
-                // Hence atomic and reduction sectors contribute to both sides and are counted twice.
-                auto total_l2_queries = sum({v_metric.metrics_list.lts__t_sectors_op_read, v_metric.metrics_list.lts__t_sectors_op_write, scale(v_metric.metrics_list.lts__t_sectors_op_atom, 2.0), scale(v_metric.metrics_list.lts__t_sectors_op_red, 2.0)});
+                const auto &total_l2_queries = v_metric.metrics_list.lts__t_sectors_srcunit_tex;
                 // Approximate the share of total L2 read/write sector traffic caused by local-memory accesses that miss in L1.
                 auto estimated_l2_queries_lmem_allSM = sum({local_load_l1_missed_sectors, local_store_l1_missed_sectors});
                 auto l2_queries_lmem_percent = ratio(estimated_l2_queries_lmem_allSM, total_l2_queries, 100.0); // multiply by 100 to get percentage

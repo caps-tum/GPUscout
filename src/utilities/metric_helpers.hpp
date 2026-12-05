@@ -44,7 +44,11 @@ namespace metric_helpers
     // The result retains the unit of amount, for example sectors or bytes.
     inline Metric missed(const Metric &amount, const Metric &hit_rate)
     {
-        if (!amount || !hit_rate)
+        if (!amount)
+            return std::nullopt;
+        if (*amount == 0.0)
+            return 0.0;
+        if (!hit_rate)
             return std::nullopt;
         return finite(*amount * (1.0 - *hit_rate / 100.0));
     }

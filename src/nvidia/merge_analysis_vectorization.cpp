@@ -199,6 +199,7 @@ json merge_analysis_vectorize(const json& static_result, std::unordered_map<std:
             {
                 print_quantity("If you are using non-vectorized load/store, check Long Scoreboard: ", v_metric.metrics_list.smsp__warp_issue_stalled_long_scoreboard_per_warp_active, " % per warp active");
                 print_quantity("INFO  ::  Using vectorized load increases the register pressure and hence might affect occupancy. Occupancy achieved: ", v_metric.metrics_list.sm__warps_active, " %");
+                print_quantity("INFO  ::  Using vectorized load might reduce global instructions and hence alleviate instruction queue pressure. Check LG Throttle: ", v_metric.metrics_list.smsp__warp_issue_stalled_lg_throttle_per_warp_active, " % per warp active");
             }
         }
 
